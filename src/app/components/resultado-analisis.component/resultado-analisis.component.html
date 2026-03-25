@@ -1,0 +1,243 @@
+<div class="min-h-screen text-slate-800 mt-5">
+
+  <!-- Header -->
+  <header class="mb-10 border-b border-slate-200 pb-8">
+    <div class="flex items-start justify-between flex-wrap gap-6">
+
+      <!-- Título + metadatos -->
+      <div class="flex-1 min-w-0">
+        <p class="text-xs tracking-[0.3em] text-blue-600 uppercase mb-2">Análisis de Documento</p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900 mb-4">
+          {{ resultado().analisis_documento.tipo_documento }}
+        </h1>
+
+        <!-- Grid de metadatos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+          <div class="flex flex-col gap-0.5">
+            <span class="text-xs text-slate-400 uppercase tracking-widest">Organismo de inspección</span>
+            <span class="text-xl text-slate-700">{{ resultado().analisis_documento.organismo_inspeccion || '—' }}</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2 mt-5">
+          <!-- Riesgo de fraude -->
+          <div class="flex items-center gap-3 sm:col-span-2">
+            <span class="text-xs text-slate-400 uppercase tracking-widest">Riesgo de fraude</span>
+            @if (resultado().analisis_documento.riesgo_integridad) {
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-rose-50 border border-rose-300 text-rose-600 text-xs font-bold uppercase tracking-widest">
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd"
+                  d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z"
+                  clip-rule="evenodd" />
+              </svg>
+              Detectado
+            </span>
+            } @else {
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-emerald-50 border border-emerald-300 text-emerald-700 text-xs font-bold uppercase tracking-widest">
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+                  clip-rule="evenodd" />
+              </svg>
+              No detectado
+            </span>
+            }
+          </div>
+          <!-- Registros de la ema -->
+          <div class="flex items-center gap-3 sm:col-span-2">
+            <span class="text-xs text-slate-400 uppercase tracking-widest">Registros EMA</span>
+            @if (registrosEMA()) {
+            <span (click)="verRegistrosEMA.set(!verRegistrosEMA())"
+              class=" cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-emerald-50 border border-emerald-300 text-emerald-600 text-xs font-bold uppercase tracking-widest">
+
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+                  clip-rule="evenodd" />
+              </svg>
+              Organismo encontrado en la EMA ( {{verRegistrosEMA() ? 'Ocultar' : 'Mostrar'}} {{registrosEMA().length}}
+              registros)
+            </span>
+            } @else {
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold uppercase tracking-widest">
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd"
+                  d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z"
+                  clip-rule="evenodd" />
+              </svg>
+              No Encontrado en la EMA
+            </span>
+            }
+          </div>
+        </div>
+
+        <!-- Observaciones generales -->
+        @if (resultado().analisis_documento.observaciones_generales) {
+        <div class="mt-4 p-3 bg-blue-50 border-l-2 border-blue-400 rounded-sm">
+          <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">Observaciones generales</p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            {{ resultado().analisis_documento.observaciones_generales }}
+          </p>
+        </div>
+        }
+      </div>
+
+
+
+      <!-- Badge de cumplimiento global -->
+      <div class="flex flex-col items-center gap-1 shrink-0">
+        <div class="w-20 h-20 rounded-full flex items-center justify-center border-4"
+          [class]="cumplimientoBadgeClass()">
+          <span class="text-lg font-bold">{{ resultado().estadisticas.porcentaje_cumplimiento | number:
+            "1.0-2"}}%</span>
+        </div>
+        <p class="text-xs text-slate-400 tracking-widest uppercase">Cumplimiento</p>
+      </div>
+
+    </div>
+  </header>
+
+        @if(verRegistrosEMA()){
+      <app-resultados-acreditacion [entidades]="registrosEMA()"></app-resultados-acreditacion>
+      }
+
+  <!-- Estadísticas -->
+  <section class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+    <div class="bg-white border border-slate-200 shadow-sm p-4 rounded-sm">
+      <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">Total</p>
+      <p class="text-3xl font-bold text-slate-800">{{ resultado().estadisticas.total_requisitos }}</p>
+    </div>
+    <div class="bg-white border border-slate-200 shadow-sm p-4 rounded-sm">
+      <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">Cumplen</p>
+      <p class="text-3xl font-bold text-emerald-600">{{ resultado().estadisticas.requisitos_cumple }}</p>
+    </div>
+    <div class="bg-white border border-slate-200 shadow-sm p-4 rounded-sm">
+      <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">No cumplen</p>
+      <p class="text-3xl font-bold text-rose-500">{{ resultado().estadisticas.requisitos_no_cumple }}</p>
+    </div>
+    <div class="bg-white border border-slate-200 shadow-sm p-4 rounded-sm">
+      <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">Secciones</p>
+      <p class="text-3xl font-bold text-slate-800">{{ seccionesUnicas().length }}</p>
+    </div>
+  </section>
+
+  <!-- Barra de progreso global -->
+  <div class="mb-10">
+    <div class="flex justify-between text-xs text-slate-400 mb-1">
+      <span class="uppercase tracking-widest">Progreso de cumplimiento</span>
+      <span>{{ resultado().estadisticas.requisitos_cumple }} / {{ resultado().estadisticas.total_requisitos }}</span>
+    </div>
+    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+      <div class="h-2 rounded-full transition-all duration-700" [class]="barraColorClass()"
+        [style.width.%]="resultado().estadisticas.porcentaje_cumplimiento"></div>
+    </div>
+  </div>
+
+  <!-- Filtros por sección -->
+  <div class="flex flex-wrap gap-2 mb-6">
+    <button (click)="seccionActiva.set(null)"
+      class="px-3 py-1 text-xs uppercase tracking-widest rounded-sm border transition-colors" [class]="seccionActiva() === null
+            ? 'bg-blue-600 border-blue-600 text-white font-bold'
+            : 'border-slate-300 text-slate-500 hover:border-slate-400 hover:text-slate-700 bg-white'">
+      Todas
+    </button>
+    @for (seccion of seccionesUnicas(); track seccion) {
+    <button (click)="seccionActiva.set(seccion)"
+      class="px-3 py-1 text-xs uppercase tracking-widest rounded-sm border transition-colors" [class]="seccionActiva() === seccion
+              ? 'bg-blue-600 border-blue-600 text-white font-bold'
+              : 'border-slate-300 text-slate-500 hover:border-slate-400 hover:text-slate-700 bg-white'">
+      {{ seccion }}
+    </button>
+    }
+  </div>
+
+  <!-- Filtro cumple / no cumple -->
+  <div class="flex gap-2 mb-8">
+    @for (filtro of filtrosCumple; track filtro.valor) {
+    <button (click)="filtroCumple.set(filtro.valor)" class="px-3 py-1 text-xs rounded-sm border transition-colors"
+      [class]="filtroCumple() === filtro.valor
+              ? filtro.activeClass
+              : 'border-slate-300 text-slate-400 hover:text-slate-600 hover:border-slate-400 bg-white'">
+      {{ filtro.label }}
+    </button>
+    }
+  </div>
+
+  <!-- Lista de requisitos -->
+  <section class="space-y-3">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+      @for (req of requisitosFiltrados(); track req.requisito) {
+      <article class="bg-white border rounded-sm overflow-hidden transition-all duration-200 shadow-sm hover:shadow-md"
+        [class]="req.cumple ? 'border-slate-200' : 'border-rose-200'">
+        <div class="flex items-start gap-4 p-4">
+
+          <!-- Indicador cumple -->
+          <div class="mt-0.5 shrink-0">
+            @if (req.cumple) {
+            <div class="w-5 h-5 rounded-full bg-emerald-100 border border-emerald-400 flex items-center justify-center">
+              <svg class="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            } @else {
+            <div class="w-5 h-5 rounded-full bg-rose-100 border border-rose-400 flex items-center justify-center">
+              <svg class="w-3 h-3 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </div>
+            }
+          </div>
+
+          <!-- Contenido -->
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <div>
+                <span
+                  class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-sm uppercase tracking-widest border border-slate-200">
+                  {{ req.seccion }}
+                </span>
+                <p class="text-sm text-slate-700 leading-snug mb-2"> {{ req.requisito }}</p>
+
+              </div>
+              <span class="text-xs text-slate-300">·</span>
+              <span class="text-xs text-slate-400">Valor en el informe: <span class="text-slate-600 font-medium">{{
+                  req.valor || '—' }}</span></span>
+            </div>
+
+            @if (req.comentario) {
+            <p class="text-xs text-slate-400 italic mt-2"> Nota del IA</p>
+            <p class="text-xs text-slate-400 italic">{{ req.comentario }}</p>
+            }
+          </div>
+
+          <!-- Confianza -->
+          <div class="shrink-0 text-right">
+            <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">Confianza</p>
+            <p class="text-sm font-bold" [class]="confianzaColorClass(req.confianza_extraccion)">
+              {{ (req.confianza_extraccion * 100).toFixed(0) }}%
+            </p>
+            <div class="w-14 bg-slate-100 h-1 rounded-full mt-1 overflow-hidden">
+              <div class="h-1 rounded-full" [class.bg-emerald-500]="req.confianza_extraccion >= 0.75"
+                [class.bg-amber-400]="req.confianza_extraccion >= 0.4 && req.confianza_extraccion < 0.75"
+                [class.bg-rose-400]="req.confianza_extraccion < 0.4" [style.width.%]="req.confianza_extraccion * 100">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </article>
+      }
+      @empty {
+      <div class="text-center py-16 text-slate-300">
+        <p class="text-sm uppercase tracking-widest">Sin requisitos para los filtros seleccionados</p>
+      </div>
+      }
+    </div>
+  </section>
+
+</div>

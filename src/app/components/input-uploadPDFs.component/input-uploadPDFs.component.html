@@ -1,0 +1,97 @@
+<div class="max-w-5xl mx-auto ">
+
+  <h1 class="text-3xl font-bold text-gray-800 mb-6">
+📂 Analizador de certificados de calibración
+  </h1>
+
+  <!-- INPUT OCULTO -->
+  <input
+    #fileInput
+    type="file"
+    multiple
+    accept="application/pdf"
+    class="hidden"
+    (change)="onFileSelected($event)" />
+
+  <!-- ZONA DRAG -->
+  <div
+    (click)="fileInput.click()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+    class="border-2 border-dashed rounded-2xl p-10 text-center transition-all cursor-pointer"
+    [class.border-blue-500]="dragging()"
+    [class.bg-blue-50]="dragging()"
+    [class.border-gray-300]="!dragging()">
+
+    <p class="text-lg text-gray-600">
+      Arrastra aquí tus PDFs o haz click para seleccionar
+    </p>
+    <p class="text-sm text-gray-400 mt-2">
+      Solo archivos PDF
+    </p>
+  </div>
+
+  <!-- LISTA DOCUMENTOS -->
+  @if (documentos.length > 0) {
+    <div class="mt-8 space-y-4">
+
+      @for (doc of documentos; track $index; let i = $index) {
+        <div class="bg-white shadow-xl rounded-2xl p-6 border">
+
+          <div class="grid md:grid-cols-3 gap-4 items-center">
+
+            <input
+              type="text"
+              [(ngModel)]="doc.nombre"
+              class="border p-2 rounded-xl focus:ring-2 focus:ring-blue-400"
+            />
+
+            <select
+              [(ngModel)]="doc.tipoCertificado"
+              class="border p-2 rounded-xl focus:ring-2 focus:ring-blue-400">
+
+              @for (tipo of tiposCertificado; track $index) {
+                <option [value]="tipo">{{ tipo }}</option>
+              }
+            </select>
+
+            <button
+              (click)="eliminar(i)"
+              class="bg-red-500 text-white px-4 py-2 rounded-xl hover:bg-red-600 transition">
+              Eliminar
+            </button>
+
+          </div>
+
+        </div>
+      }
+
+      <button
+        (click)="enviar()"
+        [disabled]="cargando()"
+        class="bg-green-600 text-white px-6 py-3 rounded-2xl shadow hover:bg-green-700 transition mt-4">
+
+        @if (cargando()) {
+          Procesando...
+        } @else {
+          Enviar a IA
+        }
+      </button>
+
+    </div>
+  }
+
+  <!-- RESULTADOS -->
+  @if (resultados().length > 0) {
+    @for (resultado of resultados(); track $index) {
+    <app-resultado-analisis [resultado]="resultado" ></app-resultado-analisis>
+
+    }
+  }
+  @if (cargando()){
+    <app-cargando></app-cargando>
+  }
+
+
+</div>

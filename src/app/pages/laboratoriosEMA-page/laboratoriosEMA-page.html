@@ -1,0 +1,7 @@
+<app-input-busqueda [isLoading]="cargando()" (search)="buscarAcreditacionEMA($event)"></app-input-busqueda>
+
+@if (resultados().length >0){
+    <app-acreditacion-encabezado [entidades]="resultados()" ></app-acreditacion-encabezado>
+    <app-resultados-acreditacion [entidades]="resultados()" ></app-resultados-acreditacion>
+
+}

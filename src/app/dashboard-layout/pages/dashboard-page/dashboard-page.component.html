@@ -1,0 +1,16 @@
+<div class="bg-slate-100 antialiased text-slate-300 selection:bg-blue-600 selection:text-white">
+  <div class="flex flex-col min-h-screen relative">
+    <!-- Navbar -->
+    <navbar-component></navbar-component>
+
+    <div class="flex flex-1">
+      <!-- Side Menu -->
+      <side-menu></side-menu>
+
+      <!-- Contenido -->
+      <main class="flex-1 p-4 text-slate-800 bg-white transition-all duration-300 ">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
+</div>
